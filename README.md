@@ -78,9 +78,11 @@ https://alumnosuady-my.sharepoint.com/:v:/r/personal/a25216423_alumnos_uady_mx/_
 - **RNF-07. Despliegue:** `mvn package` genera un `.jar` ejecutable con todo incluido.
 
 ## Diagrama de clases
+<img width="3337" height="1668" alt="diagrama_clases" src="https://github.com/user-attachments/assets/8c171722-7473-4538-8c1f-76a188769b22" />
 
 
 
 ## Diagrama entidad-relación
 
+<img width="1959" height="536" alt="diagrama_er" src="https://github.com/user-attachments/assets/ec582f6e-e885-4d27-a645-ed6443691e74" />
 
