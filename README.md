@@ -35,7 +35,7 @@ Para ejecutarlo: abrir el proyecto en VS Code y dar **Run** a `FileyApplication.
 
 ## Video
 
-🎥 **Link del video:** _(pegar aquí el link)_
+https://alumnosuady-my.sharepoint.com/:v:/r/personal/a25216423_alumnos_uady_mx/_layouts/15/stream.aspx?id=%2Fpersonal%2Fa25216423%5Falumnos%5Fuady%5Fmx%2FDocuments%2FVideo%20explicacion%20PD%20EXTRA%2Emp4&share=cQrxWSSNLSfITp2W5v%2D0YmakEgUDVi5hfyp9NK1G%5FodSoaA9rA
 
 ## Requisitos
 
@@ -79,8 +79,8 @@ Para ejecutarlo: abrir el proyecto en VS Code y dar **Run** a `FileyApplication.
 
 ## Diagrama de clases
 
-![Diagrama de clases](docs/diagrama_clases.png)
+
 
 ## Diagrama entidad-relación
 
-![Diagrama entidad-relación](docs/diagrama_er.png)
+
