@@ -1,0 +1,78 @@
+### =====================================================================
+### PRUEBAS DE LA API  (VS Code: instala la extension "REST Client" de Huachao Mao
+### y da clic en "Send Request" arriba de cada peticion, EN ORDEN).
+### Antes: la aplicacion debe estar corriendo (mvn spring-boot:run).
+### Los datos se reinician cada vez que reinicias la aplicacion (H2 en memoria).
+### =====================================================================
+
+@url = http://localhost:8080/api
+@hoy = {{$localDatetime "YYYY-MM-DD"}}
+
+### 1) Consulta HQL con parametro enum.
+###    ESPERADO: solo el stand S-03
+GET {{url}}/stands?estado=DISPONIBLE
+
+### 2) Relaciones: cada reservacion trae ANIDADOS su objeto stand y su objeto editorial
+GET {{url}}/reservaciones
+
+### 3) Listado 2 del PD7.  ESPERADO: E-001 saldo 4500, E-002 saldo 3200, E-003 saldo 5000
+GET {{url}}/editoriales/saldos-pendientes
+
+### 4) Listado 1 del PD7.  ESPERADO: lista vacia []
+GET {{url}}/editoriales/pagadas
+
+### 5) Pago valido a la reservacion 3 (stand S-05, costo 6000, ya pagado 1000).
+###    ESPERADO: 201 Created. Total pagado 1500 (25%): S-05 sigue RESERVADO
+POST {{url}}/pagos
+Content-Type: application/json
+
+{"idPago": 10, "idReservacion": 3, "fechaPago": "{{hoy}}", "monto": 500}
+
+### 6) Mismo id otra vez.  ESPERADO: 400 "Ya existe pago con id 10"
+POST {{url}}/pagos
+Content-Type: application/json
+
+{"idPago": 10, "idReservacion": 3, "fechaPago": "{{hoy}}", "monto": 100}
+
+### 7) Excede el saldo.  ESPERADO: 400 "El monto 99999.00 excede el saldo pendiente 4500.00 de la reservacion 3"
+POST {{url}}/pagos
+Content-Type: application/json
+
+{"idPago": 11, "idReservacion": 3, "fechaPago": "{{hoy}}", "monto": 99999}
+
+### 8) Monto negativo.  ESPERADO: 400 "El monto del pago debe ser mayor a 0"
+POST {{url}}/pagos
+Content-Type: application/json
+
+{"idPago": 11, "idReservacion": 3, "fechaPago": "{{hoy}}", "monto": -50}
+
+### 9) Reservacion que no existe.  ESPERADO: 404 "No existe reservacion con id 99"
+POST {{url}}/pagos
+Content-Type: application/json
+
+{"idPago": 11, "idReservacion": 99, "fechaPago": "{{hoy}}", "monto": 500}
+
+### 10) Abono de 1500: total 3000 = 50% del costo -> el stand S-05 debe pasar a OCUPADO
+###     (en el codigo NO hay save() del stand: lo guarda Hibernate por dirty checking)
+POST {{url}}/pagos
+Content-Type: application/json
+
+{"idPago": 11, "idReservacion": 3, "fechaPago": "{{hoy}}", "monto": 1500}
+
+### 11) Verificar: S-05 ahora aparece con estado OCUPADO
+GET {{url}}/stands
+
+### 12) Liquidar lo que falta (3000): total 6000 = 100%
+POST {{url}}/pagos
+Content-Type: application/json
+
+{"idPago": 12, "idReservacion": 3, "fechaPago": "{{hoy}}", "monto": 3000}
+
+### 13) Listado 1 del PD7.  ESPERADO: ahora aparece E-003 (Fondo Peninsular) con saldo 0
+GET {{url}}/editoriales/pagadas
+
+### 14) Listado 2.  ESPERADO: E-003 ya no aparece (solo E-001 y E-002)
+GET {{url}}/editoriales/saldos-pendientes
+
+### 15) Pagos del mes (cambia anio/mes al actual). ESPERADO: incluye los pagos 10, 11 y 12
+GET {{url}}/pagos/mes/2026/12
